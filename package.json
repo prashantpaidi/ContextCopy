@@ -21,8 +21,30 @@
       {
         "command": "context-copy.copySpecificCommit",
         "title": "ContextCopy: Copy Specific Commit"
+      },
+      {
+        "command": "context-copy.copyUncommittedDiff",
+        "title": "ContextCopy: Copy Uncommitted Diff",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "context-copy.copyUncommittedCode",
+        "title": "ContextCopy: Copy Uncommitted Code",
+        "icon": "$(file-code)"
       }
-    ]
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "context-copy.copyUncommittedDiff",
+          "group": "navigation"
+        },
+        {
+          "command": "context-copy.copyUncommittedCode",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "pnpm run package",

@@ -20,7 +20,22 @@ export function activate(context: vscode.ExtensionContext) {
         () => copySpecificCommitCommand(gitService, formatService, clipboardService)
     );
 
-    context.subscriptions.push(disposableCopyUncommitted, disposableCopyCommit);
+    const disposableCopyUncommittedDiff = vscode.commands.registerCommand(
+        'context-copy.copyUncommittedDiff',
+        () => copyUncommittedCommand(gitService, formatService, clipboardService, 'diff')
+    );
+
+    const disposableCopyUncommittedCode = vscode.commands.registerCommand(
+        'context-copy.copyUncommittedCode',
+        () => copyUncommittedCommand(gitService, formatService, clipboardService, 'content')
+    );
+
+    context.subscriptions.push(
+        disposableCopyUncommitted,
+        disposableCopyCommit,
+        disposableCopyUncommittedDiff,
+        disposableCopyUncommittedCode
+    );
 }
 
 export function deactivate() {}
