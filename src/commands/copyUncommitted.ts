@@ -6,7 +6,8 @@ import { ClipboardService } from '../services/clipboardService';
 export async function copyUncommittedCommand(
     gitService: GitService,
     formatService: FormatService,
-    clipboardService: ClipboardService
+    clipboardService: ClipboardService,
+    format?: 'diff' | 'content'
 ): Promise<void> {
     try {
         const activeEditor = vscode.window.activeTextEditor;
@@ -18,35 +19,40 @@ export async function copyUncommittedCommand(
             return;
         }
 
-        const formatOptions = [
-            {
-                label: '$(diff) Copy Diff',
-                description: 'Unified patch format of all unstaged and staged changes',
-                value: 'diff'
-            },
-            {
-                label: '$(file-code) Copy File Contents',
-                description: 'Markdown code blocks with full content of new/modified files',
-                value: 'content'
+        let selectedFormat = format;
+
+        if (!selectedFormat) {
+            const formatOptions = [
+                {
+                    label: '$(diff) Copy Diff',
+                    description: 'Unified patch format of all unstaged and staged changes',
+                    value: 'diff'
+                },
+                {
+                    label: '$(file-code) Copy File Contents',
+                    description: 'Markdown code blocks with full content of new/modified files',
+                    value: 'content'
+                }
+            ];
+
+            const selection = await vscode.window.showQuickPick(formatOptions, {
+                placeHolder: 'Select output format for uncommitted changes'
+            });
+
+            if (!selection) {
+                return; // User cancelled
             }
-        ];
-
-        const selection = await vscode.window.showQuickPick(formatOptions, {
-            placeHolder: 'Select output format for uncommitted changes'
-        });
-
-        if (!selection) {
-            return; // User cancelled
+            selectedFormat = selection.value as 'diff' | 'content';
         }
 
         let formattedText = '';
 
-        if (selection.value === 'diff') {
+        if (selectedFormat === 'diff') {
             const rawDiff = await gitService.getUncommittedDiff(gitRoot);
             formattedText = formatService.formatDiff(rawDiff);
             await clipboardService.copy(formattedText);
             clipboardService.showInfo('Copied uncommitted changes diff to clipboard!');
-        } else if (selection.value === 'content') {
+        } else if (selectedFormat === 'content') {
             const items: FileContentItem[] = [];
 
             for (const change of changes) {
