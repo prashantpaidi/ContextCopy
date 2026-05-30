@@ -1,0 +1,46 @@
+{
+  "name": "context-copy",
+  "displayName": "ContextCopy",
+  "description": "VS Code extension to copy uncommitted changes or specific commit contents/diffs for LLM context or other uses.",
+  "version": "0.0.1",
+  "publisher": "context-copy",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "context-copy.copyUncommittedChanges",
+        "title": "ContextCopy: Copy Uncommitted Changes"
+      },
+      {
+        "command": "context-copy.copySpecificCommit",
+        "title": "ContextCopy: Copy Specific Commit"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
+    "package": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "compile-tests": "tsc -p .",
+    "watch-tests": "tsc -p . -w",
+    "pretest": "pnpm run compile && pnpm run compile-tests",
+    "test": "node out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@vscode/test-electron": "^2.3.9",
+    "mocha": "^10.2.0",
+    "typescript": "^5.3.3",
+    "esbuild": "^0.19.11"
+  }
+}

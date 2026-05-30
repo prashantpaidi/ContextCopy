@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+out/**
+src/**
+.gitignore
+.vscodeignore
+tsconfig.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+README.md
+vsc-extension-quickstart.md
+esbuild.js
+webpack.config.js
+**/*.map
