@@ -274,4 +274,36 @@ export class GitService {
     public async getWorkspaceFileContent(absolutePath: string): Promise<string> {
         return await fs.promises.readFile(absolutePath, 'utf8');
     }
+
+    /**
+     * Lists tracked and untracked non-ignored files in a path.
+     */
+    public async lsFiles(gitRoot: string, relativePath: string): Promise<string[]> {
+        const gitPath = relativePath.replace(/\\/g, '/');
+        const safePath = `"${gitPath.replace(/"/g, '\\"')}"`;
+        const output = await this.execCommand(`git ls-files --cached --others --exclude-standard ${safePath}`, gitRoot);
+        return output.split('\n')
+            .map(line => line.trim())
+            .filter(line => line.length > 0);
+    }
+
+    /**
+     * Gets the git diff for a list of specific files/directories.
+     */
+    public async getDiffForFiles(gitRoot: string, filePaths: string[]): Promise<string> {
+        if (filePaths.length === 0) {
+            return '';
+        }
+        const safePaths = filePaths.map(p => `"${p.replace(/\\/g, '/').replace(/"/g, '\\"')}"`).join(' ');
+        try {
+            await this.execCommand('git rev-parse --verify HEAD', gitRoot);
+            return await this.execCommand(`git diff HEAD -- ${safePaths}`, gitRoot);
+        } catch {
+            try {
+                return await this.execCommand(`git diff 4b825dc642cb6eb9a0ff3e48f65311b4a321438b -- ${safePaths}`, gitRoot);
+            } catch {
+                return await this.execCommand(`git diff -- ${safePaths}`, gitRoot);
+            }
+        }
+    }
 }

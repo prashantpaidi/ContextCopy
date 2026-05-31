@@ -10,9 +10,132 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onView:contextCopy.presets",
+    "onView:contextCopy.fileTree"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "ContextCopy",
+      "properties": {
+        "contextCopy.workspacePresets": {
+          "type": "array",
+          "default": [],
+          "description": "Workspace-specific file and folder copy presets.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Unique identifier for the preset"
+              },
+              "include": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Workspace-relative paths to files or directories to include"
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Workspace-relative paths or glob patterns to omit"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "markdown",
+                  "diff"
+                ],
+                "default": "markdown",
+                "description": "Default format to use for this preset"
+              }
+            },
+            "required": [
+              "name",
+              "include",
+              "exclude"
+            ]
+          }
+        },
+        "contextCopy.globalPresets": {
+          "type": "array",
+          "default": [],
+          "description": "Global file and folder copy presets.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Unique identifier for the preset"
+              },
+              "include": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Workspace-relative paths to files or directories to include"
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Workspace-relative paths or glob patterns to omit"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "markdown",
+                  "diff"
+                ],
+                "default": "markdown",
+                "description": "Default format to use for this preset"
+              }
+            },
+            "required": [
+              "name",
+              "include",
+              "exclude"
+            ]
+          }
+        },
+        "contextCopy.fileTree.include": {
+          "type": "array",
+          "default": [],
+          "description": "Include patterns (glob or /regex/) to filter the Workspace Files tree view. Empty means include all."
+        },
+        "contextCopy.fileTree.exclude": {
+          "type": "array",
+          "default": [],
+          "description": "Exclude patterns (glob or /regex/) to filter the Workspace Files tree view."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "context-copy-sidebar",
+          "title": "ContextCopy",
+          "icon": "$(copy)"
+        }
+      ]
+    },
+    "views": {
+      "context-copy-sidebar": [
+        {
+          "id": "contextCopy.fileTree",
+          "name": "Workspace Files"
+        },
+        {
+          "id": "contextCopy.presets",
+          "name": "Saved Presets"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "context-copy.copyUncommittedChanges",
@@ -21,8 +144,97 @@
       {
         "command": "context-copy.copySpecificCommit",
         "title": "ContextCopy: Copy Specific Commit"
+      },
+      {
+        "command": "contextCopy.presets.create",
+        "title": "ContextCopy: Create Preset"
+      },
+      {
+        "command": "contextCopy.presets.addExclude",
+        "title": "ContextCopy: Add Exclude Pattern",
+        "icon": "$(close)"
+      },
+      {
+        "command": "contextCopy.presets.run",
+        "title": "ContextCopy: Run Preset",
+        "icon": "$(play)"
+      },
+      {
+        "command": "contextCopy.presets.edit",
+        "title": "ContextCopy: Edit Preset",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "contextCopy.presets.delete",
+        "title": "ContextCopy: Delete Preset",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "contextCopy.fileTree.createPresetFromSelection",
+        "title": "ContextCopy: Create Preset from Selection",
+        "icon": "$(add)"
+      },
+      {
+        "command": "contextCopy.fileTree.copySelection",
+        "title": "ContextCopy: Copy Selection",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "contextCopy.fileTree.copyItem",
+        "title": "ContextCopy: Copy Item",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "contextCopy.fileTree.configureFilters",
+        "title": "ContextCopy: Filter Files",
+        "icon": "$(filter)"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "contextCopy.fileTree.createPresetFromSelection",
+          "when": "view == contextCopy.fileTree",
+          "group": "navigation"
+        },
+        {
+          "command": "contextCopy.fileTree.copySelection",
+          "when": "view == contextCopy.fileTree",
+          "group": "navigation"
+        },
+        {
+          "command": "contextCopy.fileTree.configureFilters",
+          "when": "view == contextCopy.fileTree",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "contextCopy.fileTree.copyItem",
+          "when": "view == contextCopy.fileTree",
+          "group": "inline"
+        },
+        {
+          "command": "contextCopy.presets.run",
+          "when": "view == contextCopy.presets && viewItem =~ /preset-(workspace|global)/",
+          "group": "inline"
+        },
+        {
+          "command": "contextCopy.presets.edit",
+          "when": "view == contextCopy.presets && viewItem == preset-workspace",
+          "group": "inline"
+        },
+        {
+          "command": "contextCopy.presets.delete",
+          "when": "view == contextCopy.presets && viewItem == preset-workspace",
+          "group": "inline"
+        },
+        {
+          "command": "contextCopy.presets.addExclude",
+          "when": "view == contextCopy.presets && viewItem == preset-child-include"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "pnpm run package",
