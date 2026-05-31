@@ -52,7 +52,12 @@ export class FormatService {
             return 'No file changes to copy.';
         }
 
-        let output = '';
+        let output = '## Copied Files:\n';
+        for (const item of items) {
+            output += `- ${item.relativePath.replace(/\\/g, '/')}\n`;
+        }
+        output += '\n';
+
         for (const item of items) {
             const lang = this.getLanguageId(item.relativePath);
             const statusUpper = item.status.toUpperCase();
